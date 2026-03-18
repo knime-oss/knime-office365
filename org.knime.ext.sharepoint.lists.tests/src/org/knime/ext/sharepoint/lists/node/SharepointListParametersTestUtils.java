@@ -44,52 +44,30 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   6 Apr 2020 (Temesgen H. Dadi, KNIME GmbH, Berlin, Germany): created
+ *   2026-03-31 (Jannik Löscher): created
  */
-package org.knime.ext.sharepoint.lists.node.reader;
+package org.knime.ext.sharepoint.lists.node;
 
-import org.knime.ext.sharepoint.lists.node.SharepointListSettings;
-import org.knime.filehandling.core.node.table.reader.config.ReaderSpecificConfig;
+import org.knime.ext.sharepoint.lists.node.SharepointListParameters.WithSystemLists;
 
 /**
- * “SharePoint List Reader” {@link ReaderSpecificConfig} implementation.
+ * Contains methods to construct test instances of {@link SharepointListParameters}
  *
  * @author Jannik Löscher, KNIME GmbH, Konstanz, Germany
- * @author Lars Schweikardt, KNIME GmbH, Konstanz, Germany
  */
-public final class SharepointListReaderConfig implements ReaderSpecificConfig<SharepointListReaderConfig> {
-
-    private SharepointListSettings m_sharepointListSettings;
-
-    /**
-     * Constructor.
-     */
-    public SharepointListReaderConfig() {
-        m_sharepointListSettings = new SharepointListSettings();
-    }
-
-    private SharepointListReaderConfig(final SharepointListReaderConfig toCopy) {
-        m_sharepointListSettings = toCopy.getSharepointListSettings();
-    }
-
-    @Override
-    public SharepointListReaderConfig copy() {
-        return new SharepointListReaderConfig(this);
-    }
-
-    /**
-     * @param settings
-     *            the {@link SharepointListSettings}
-     */
-    public void setSharepointListSettings(final SharepointListSettings settings) {
-        m_sharepointListSettings = settings;
-    }
-
-    /**
-     * @return the {@link SharepointListSettings}
-     */
-    public SharepointListSettings getSharepointListSettings() {
-        return m_sharepointListSettings;
-    }
-
+public final class SharepointListParametersTestUtils {
+	
+	private SharepointListParametersTestUtils() {
+		throw new UnsupportedOperationException("Utility class");
+	}
+	
+	/**
+	 * @return a {@link WithSystemLists} with a static existing list to ensure the same value
+	 * in testing
+	 */
+	public static SharepointListParameters.WithSystemLists createForReader() {
+		final var result = new SharepointListParameters.WithSystemLists();
+		result.m_list.m_existingList = "4d722e20-5065-616e-7574-627574746572\u0000MrPeanutbutter\u0000Mr. Peanutbutter";
+		return result;
+	}
 }

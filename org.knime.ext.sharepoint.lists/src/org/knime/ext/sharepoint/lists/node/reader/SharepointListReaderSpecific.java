@@ -43,52 +43,53 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   2021-10-05 (lars.schweikardt): created
  */
-package org.knime.ext.sharepoint.settings;
+package org.knime.ext.sharepoint.lists.node.reader;
 
-import org.knime.ext.sharepoint.dialog.SiteSettingsPanel;
-import org.knime.node.parameters.widget.choices.Label;
+import org.knime.base.node.io.filehandling.webui.reader2.ReaderSpecific;
+import org.knime.core.data.DataType;
+import org.knime.ext.sharepoint.lists.node.reader.mapping.SharepointListReadAdapterFactory;
+import org.knime.filehandling.core.node.table.reader.ProductionPathProvider;
+import org.knime.filehandling.core.node.table.reader.config.tablespec.DefaultProductionPathSerializer;
+import org.knime.filehandling.core.node.table.reader.config.tablespec.ProductionPathSerializer;
+import org.knime.filehandling.core.node.table.reader.type.hierarchy.TypeHierarchy;
 
 /**
- * {@link Enum} for the Site mode for Sharepoint nodes which make use of the
- * {@link SiteSettingsPanel}.
- *
- * @author Alexander Bondaletov
+ * @author Thomas Reifenberger, TNG Technology Consulting GmbH, Germany
  */
-public enum SiteMode { //
-    /**
-     * Root site
-     */
-    @Label(value = "Root site", //
-            description = "Connect to the root site of the domain of the current user")
-    ROOT("Root site"), //
+final class SharepointListReaderSpecific {
+
+    private static final ProductionPathProvider<DataType> PRODUCTION_PATH_PROVIDER =
+        SharepointListReaderNodeModel.createProductionPathProvider();
 
     /**
-     * Web URL
+     * Another layer of indirection for testing / mocking only
      */
-    @Label(value = "Web URL", //
-            description = "Specify the web URL of a SharePoint site.")
-    WEB_URL("Web URL"), //
-
-    /**
-     * Group site
-     */
-    @Label(value = "Group site", //
-            description = "Connect to the team site of a particular Office 365 group.")
-    GROUP("Group site");
-
-    private String m_selectorLabel;
-
-    SiteMode(final String selectorLable) {
-        m_selectorLabel = selectorLable;
+    static ProductionPathProvider<DataType> getProductionPathProvider() {
+        return PRODUCTION_PATH_PROVIDER;
     }
 
-    /**
-     * @return the selectorLabel
-     */
-    public String getSelectorLabel() {
-        return m_selectorLabel;
+    interface ProductionPathProviderAndTypeHierarchy
+        extends ReaderSpecific.ProductionPathProviderAndTypeHierarchy<DataType> {
+
+        @Override
+        default ProductionPathProvider<DataType> getProductionPathProvider() {
+            return SharepointListReaderSpecific.getProductionPathProvider();
+        }
+
+        @Override
+        default ProductionPathSerializer getProductionPathSerializer() {
+            return new DefaultProductionPathSerializer(SharepointListReadAdapterFactory.INSTANCE.getProducerRegistry());
+        }
+
+        @Override
+        default TypeHierarchy<DataType, DataType> getTypeHierarchy() {
+            return SharepointListReadAdapterFactory.TYPE_HIERARCHY;
+        }
+
+    }
+
+    private SharepointListReaderSpecific() {
+        // Utility class
     }
 }

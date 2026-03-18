@@ -142,7 +142,7 @@ public final class SharePointListUtils {
     public static Optional<String> getListIdByInternalName(final GraphServiceClient<Request> client, //
             final String siteId, final String internalName) throws IOException {
         // no last resort needed as the internal name may not contain parentheses
-        return getListIdByFilter(client, siteId, l -> l.name.equals(internalName), "name", null);
+        return getListIdByFilter(client, siteId, l -> l.name.equals(internalName), "name", null, false);
     }
 
     /**
@@ -205,10 +205,10 @@ public final class SharePointListUtils {
             // if the list display name ended with parentheses and thus accidentally matched
             // the pattern, use the full name as a last resort
             return getListIdByFilter(client, siteId, l -> l.name.equals(internalName), SELECT_NAME_DISPLAY_NAME_ID,
-                    l -> l.displayName.equals(fallback));
+                    l -> l.displayName.equals(fallback), false);
         } else {
             return getListIdByFilter(client, siteId, l -> l.displayName.equals(displayName),
-                    SELECT_NAME_DISPLAY_NAME_ID, null);
+                    SELECT_NAME_DISPLAY_NAME_ID, null, false);
         }
     }
 
@@ -230,22 +230,56 @@ public final class SharePointListUtils {
      *
      * @return an {@link Optional} of {@link String} with the list id
      * @throws IOException
-     *             if an error happened during the request
+     *             if an error happened during the request or a system list was
+     *             matched
      */
     public static Optional<String> getListIdByInternalOrDisplayName(final GraphServiceClient<Request> client, //
             final String siteId, final String internalName, final String displayName) throws IOException {
         if (internalName != null) {
             return getListIdByFilter(client, siteId, l -> l.name.equals(internalName), SELECT_NAME_DISPLAY_NAME_ID,
-                    l -> l.displayName.equals(displayName));
+                    l -> l.displayName.equals(displayName), false);
         } else {
             return getListIdByFilter(client, siteId, l -> l.displayName.equals(displayName),
-                    SELECT_NAME_DISPLAY_NAME_ID, null);
+                    SELECT_NAME_DISPLAY_NAME_ID, null, false);
+        }
+    }
+
+    /**
+     * Get a list by name by checking which list internal name matches the given
+     * name, if no such list is found the display name will be used instead. This
+     * method returns matching system lists only if no non-system list matched, i.e.
+     * the latter will always take precedence.
+     *
+     * @param client
+     *            the {@link GraphServiceClient}
+     * @param siteId
+     *            the ID of the SharePoint site
+     * @param internalName
+     *            the internal name to search for, if {@code null} search for the
+     *            display name instead.
+     * @param displayName
+     *            the display name to search for, used if internal name is not
+     *            present or no list with given internal name exists
+     *
+     * @return an {@link Optional} of {@link String} with the list id
+     * @throws IOException
+     *             if an error happened during the request
+     */
+    public static Optional<String> getListIdByInternalOrDisplayNameWithSystemLists(
+            final GraphServiceClient<Request> client, //
+            final String siteId, final String internalName, final String displayName) throws IOException {
+        if (internalName != null) {
+            return getListIdByFilter(client, siteId, l -> l.name.equals(internalName), SELECT_NAME_DISPLAY_NAME_ID,
+                    l -> l.displayName.equals(displayName), true);
+        } else {
+            return getListIdByFilter(client, siteId, l -> l.displayName.equals(displayName),
+                    SELECT_NAME_DISPLAY_NAME_ID, null, true);
         }
     }
 
     /**
      * Get a list by name by checking that the given property matches the given
-     * value. This method will throw an exception if only a system list was found.
+     * value.
      *
      *
      * @param client
@@ -260,11 +294,18 @@ public final class SharePointListUtils {
      * @param lastResortFilter
      *            predicate used to select list whose id to return if no list
      *            matched the normal filter. May be {@code null}.
+     * @param allowSystemLists
+     *            whether to match system lists. If this flag is {@code false} and
+     *            only system lists a found, an exception is thrown. Matching
+     *            non-system lists will always take precedence.
+     * @return an {@link Optional} of {@link String} with the list id
      * @throws IOException
-     *             if an error happened during the request
+     *             if an error happened during the request or a system list was
+     *             matched when not allowed
      */
-    private static Optional<String> getListIdByFilter(final GraphServiceClient<Request> client, final String siteId,
-            final Predicate<List> filter, final String select, final Predicate<List> lastResortFilter)
+    private static Optional<String> getListIdByFilter(final GraphServiceClient<Request> client, // NOSONAR acceptable
+            final String siteId, final Predicate<List> filter, final String select,
+            final Predicate<List> lastResortFilter, final boolean allowSystemLists)
             throws IOException {
         var result = Optional.<String>empty();
         final var lists = new LinkedList<List>();
@@ -285,7 +326,9 @@ public final class SharePointListUtils {
             }
 
             // no last resort; check for system list
-            if (lastResortFilter == null && lists.stream().anyMatch(filter)) {
+            if (lastResortFilter == null && allowSystemLists) {
+                return lists.stream().filter(filter).findFirst().map(l -> l.id);
+            } else if (lastResortFilter == null && lists.stream().anyMatch(filter)) {
                 throw new IOException(SYSTEM_LIST_COLLISION_MSG);
             } else if (lastResortFilter == null) {
                 return Optional.empty();
@@ -295,7 +338,11 @@ public final class SharePointListUtils {
             result = lists.stream() //
                     .filter(lastResortFilter).filter(l -> l.system == null) //
                     .findFirst().map(l -> l.id);
-            if (result.isEmpty() && lists.stream().anyMatch(filter.or(lastResortFilter))) {
+            if (result.isEmpty() && allowSystemLists) {
+                result = lists.stream() //
+                        .filter(lastResortFilter) //
+                        .findFirst().map(l -> l.id);
+            } else if (result.isEmpty() && lists.stream().anyMatch(filter.or(lastResortFilter))) {
                 throw new IOException(SYSTEM_LIST_COLLISION_MSG);
             }
             return result;

@@ -12,7 +12,11 @@
 	<artifactId>org.knime.ext.sharepoint.lists.tests</artifactId>
 	<packaging>eclipse-test-plugin</packaging>
 
-	<build>
+    <properties>
+        <sonar.sources/>
+        <sonar.tests>src</sonar.tests>
+    </properties>
+    <build>
 		<plugins>
 			<plugin>
 				<groupId>org.eclipse.tycho</groupId>

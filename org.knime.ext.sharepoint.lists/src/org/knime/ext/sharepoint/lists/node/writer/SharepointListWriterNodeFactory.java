@@ -114,7 +114,7 @@ public class SharepointListWriterNodeFactory extends NodeFactory<SharepointListW
                     <li>
                         This node exports the ID of the written list to a flow variable called
                         <tt>sharepoint_list_id</tt>. The ID can be used in subsequent nodes to control the
-                        <tt>list</tt> setting via flow variable.
+                        <tt>listId</tt> setting via flow variable.
                     </li>
                 </ul>
             </p>

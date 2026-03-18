@@ -61,10 +61,14 @@ import org.knime.filehandling.core.node.table.reader.config.MultiTableReadConfig
  * @author Lars Schweikardt, KNIME GmbH, Konstanz, Germany
  */
 final class SharepointListReaderMultiTableReadConfig extends
-    AbstractMultiTableReadConfig<SharepointListReaderConfig, DefaultTableReadConfig<SharepointListReaderConfig>, DataType, SharepointListReaderMultiTableReadConfig> {
+        AbstractMultiTableReadConfig<SharepointListReaderParameters, //
+                DefaultTableReadConfig<SharepointListReaderParameters>, //
+                DataType, //
+                SharepointListReaderMultiTableReadConfig> {
 
     public SharepointListReaderMultiTableReadConfig() {
-        super(new DefaultTableReadConfig<>(new SharepointListReaderConfig()), SharepointListReaderConfigSerializer.INSTANCE,
+        super(new DefaultTableReadConfig<>(new SharepointListReaderParameters()),
+                SharepointListReaderConfigSerializer.INSTANCE,
             SharepointListReaderConfigSerializer.INSTANCE);
         setFailOnDifferingSpecs(false);
         final var tableReadConfig = getTableReadConfig();

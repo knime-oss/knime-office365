@@ -51,12 +51,11 @@ package org.knime.ext.sharepoint.parameters;
 import java.time.Duration;
 
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.context.DeepCopy;
 import org.knime.core.node.util.CheckUtils;
-import org.knime.node.parameters.Advanced;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.layout.Layout;
-import org.knime.node.parameters.layout.Section;
 import org.knime.node.parameters.migration.Migrate;
 import org.knime.node.parameters.updates.ParameterReference;
 import org.knime.node.parameters.widget.number.NumberInputWidget;
@@ -68,7 +67,7 @@ import org.knime.node.parameters.widget.number.NumberInputWidgetValidation.MinVa
  *
  * @author Jannik Löscher, KNIME GmbH, Konstanz, Germany
  */
-public class TimeoutParameters implements NodeParameters {
+public class TimeoutParameters implements NodeParameters, DeepCopy<TimeoutParameters> {
 
     /**
      * Max timeout value to prevent overflow since the timeout needs to be set in
@@ -77,11 +76,6 @@ public class TimeoutParameters implements NodeParameters {
     private static final int MAX_TIMEOUT = Integer.MAX_VALUE / 1000;
 
     private static final int DEFAULT_TIMEOUT = 20;
-
-    @Advanced
-    @Section(title = "Timeouts")
-    interface TimeoutsSection {
-    }
 
     @Widget(title = "Connection timeout in seconds", //
             description = "The timeout in seconds to establish a connection, or 0 for an infinite timeout.")
@@ -114,6 +108,14 @@ public class TimeoutParameters implements NodeParameters {
      */
     public int getReadTimeoutMillis() {
         return Math.toIntExact(Duration.ofSeconds(m_readTimeout).toMillis());
+    }
+
+    @Override
+    public TimeoutParameters copy() {
+        final var result = new TimeoutParameters();
+        result.m_connectionTimeout = m_connectionTimeout;
+        result.m_readTimeout = m_readTimeout;
+        return result;
     }
 
     @Override

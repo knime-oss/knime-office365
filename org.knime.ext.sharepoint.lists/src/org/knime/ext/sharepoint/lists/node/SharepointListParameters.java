@@ -48,40 +48,32 @@
  */
 package org.knime.ext.sharepoint.lists.node;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.context.DeepCopy;
 import org.knime.core.node.util.CheckUtils;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
 import org.knime.core.webui.node.dialog.defaultdialog.persistence.booleanhelpers.DoNotPersistBoolean;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.validation.custom.CustomValidation;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.validation.custom.CustomValidationProvider;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.validation.custom.ValidationCallback;
-import org.knime.credentials.base.CredentialPortObjectSpec;
-import org.knime.credentials.base.NoSuchCredentialException;
-import org.knime.ext.sharepoint.GraphApiUtil;
-import org.knime.ext.sharepoint.GraphCredentialUtil;
 import org.knime.ext.sharepoint.lists.node.SharepointListParameters.CreateListParameters.ListModeRef;
-import org.knime.ext.sharepoint.lists.node.SharepointListParameters.CreateListParameters.NewListRef;
 import org.knime.ext.sharepoint.lists.node.SharepointListParameters.ListParameters.ExistingListWRef;
 import org.knime.ext.sharepoint.lists.node.SharepointListParameters.ShowSystemLists.ReplaceListChoicesToShowSystemLists;
 import org.knime.ext.sharepoint.lists.node.SharepointListParameters.ShowSystemLists.ShowSystemListsRef;
-import org.knime.ext.sharepoint.parameters.DebouncedChoicesProvider;
-import org.knime.ext.sharepoint.parameters.SharepointSiteParameters;
+import org.knime.ext.sharepoint.lists.node.SharepointListStateProviders.ListChoicesProvider;
+import org.knime.ext.sharepoint.lists.node.SharepointListStateProviders.ListNameChecker;
+import org.knime.ext.sharepoint.lists.node.SharepointListStateProviders.ListWithSystemListsChoicesProvider;
+import org.knime.ext.sharepoint.lists.node.SharepointListStateProviders.SetTrueIfOpenedInDialog;
 import org.knime.node.parameters.Advanced;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.NodeParametersInput;
@@ -101,23 +93,16 @@ import org.knime.node.parameters.updates.Effect.EffectType;
 import org.knime.node.parameters.updates.EffectPredicate;
 import org.knime.node.parameters.updates.EffectPredicateProvider;
 import org.knime.node.parameters.updates.ParameterReference;
-import org.knime.node.parameters.updates.StateProvider;
 import org.knime.node.parameters.updates.ValueProvider;
 import org.knime.node.parameters.updates.ValueReference;
 import org.knime.node.parameters.widget.choices.ChoicesProvider;
 import org.knime.node.parameters.widget.choices.Label;
-import org.knime.node.parameters.widget.choices.StringChoice;
-import org.knime.node.parameters.widget.choices.StringChoicesProvider;
 import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
 import org.knime.node.parameters.widget.text.TextInputWidget;
 import org.knime.node.parameters.widget.text.TextInputWidgetValidation.PatternValidation.IsNotBlankValidation;
 
-import com.microsoft.graph.http.GraphServiceException;
 import com.microsoft.graph.options.Option;
 import com.microsoft.graph.options.QueryOption;
-import com.microsoft.graph.requests.GraphServiceClient;
-
-import okhttp3.Request;
 
 /**
  * <p>
@@ -150,17 +135,17 @@ import okhttp3.Request;
  * @author Jannik Löscher, KNIME GmbH, Konstanz, Germany
  */
 @SuppressWarnings({ "restriction" })
-public abstract sealed class SharepointListParameters implements NodeParameters {
+public abstract sealed class SharepointListParameters implements NodeParameters, DeepCopy<SharepointListParameters> {
 
     // The separator used in the id fields to store multiple data points in it
     // to be able to store both of them (required to be backwards compatibility)
     private static final Pattern SEP = Pattern.compile("\0");
 
-    private static final int DIALOG_CLIENT_TIMEOUT_MILLIS = 30000;
+    static final int DIALOG_CLIENT_TIMEOUT_MILLIS = 30000;
 
-    private static final int DEBOUNCE_TIME = 1500;
+    static final int DEBOUNCE_TIME = 1500;
 
-    private static final List<Option> SYSLISTS_OPTION = List.of( //
+    static final List<Option> SYSLISTS_OPTION = List.of( //
             new QueryOption("select", "system,id,displayName,name"));
 
     /**
@@ -215,6 +200,33 @@ public abstract sealed class SharepointListParameters implements NodeParameters 
         ListExistsPolicy getIfListExistsPolicy() {
             return null;
         }
+
+        @Override
+        public Basic copy() {
+            final var result = new Basic();
+            result.m_list = m_list.copy();
+            return result;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(m_list);
+        }
+
+        @Override
+        public boolean equals(final Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (obj == null) {
+                return false;
+            }
+            if (getClass() != obj.getClass()) {
+                return false;
+            }
+            var other = (Basic) obj;
+            return Objects.equals(m_list, other.m_list);
+        }
     }
 
     /**
@@ -230,6 +242,7 @@ public abstract sealed class SharepointListParameters implements NodeParameters 
         ListParameters m_list = new ListParameters();
 
         @PersistEmbedded
+        // UI only, thus not included in equals or hash
         ShowSystemLists m_showSystemLists = new ShowSystemLists();
 
         @Override
@@ -240,6 +253,34 @@ public abstract sealed class SharepointListParameters implements NodeParameters 
         @Override
         ListExistsPolicy getIfListExistsPolicy() {
             return null;
+        }
+
+        @Override
+        public WithSystemLists copy() {
+            final var result = new WithSystemLists();
+            result.m_list = m_list.copy();
+            result.m_showSystemLists.m_showSystemLists = m_showSystemLists.m_showSystemLists;
+            return result;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(m_list);
+        }
+
+        @Override
+        public boolean equals(final Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (obj == null) {
+                return false;
+            }
+            if (getClass() != obj.getClass()) {
+                return false;
+            }
+            var other = (WithSystemLists) obj;
+            return Objects.equals(m_list, other.m_list);
         }
     }
 
@@ -270,6 +311,34 @@ public abstract sealed class SharepointListParameters implements NodeParameters 
             case SELECT -> WriteMode.asExistsPolicy(m_writeMode.m_writeMode);
             };
         }
+
+        @Override
+        public WithCreateLists copy() {
+            final var result = new WithCreateLists();
+            result.m_list = m_list.copy();
+            result.m_writeMode = m_writeMode.copy();
+            return result;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(m_list, m_writeMode);
+        }
+
+        @Override
+        public boolean equals(final Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (obj == null) {
+                return false;
+            }
+            if (getClass() != obj.getClass()) {
+                return false;
+            }
+            var other = (WithCreateLists) obj;
+            return Objects.equals(m_list, other.m_list) && Objects.equals(m_writeMode, other.m_writeMode);
+        }
     }
 
     /**
@@ -286,6 +355,7 @@ public abstract sealed class SharepointListParameters implements NodeParameters 
         CreateListParameters m_list = new CreateListParameters();
 
         @PersistEmbedded
+        // UI only, thus not included in equals or hash
         ShowSystemLists m_showSystemLists = new ShowSystemLists();
 
         @PersistEmbedded
@@ -303,10 +373,45 @@ public abstract sealed class SharepointListParameters implements NodeParameters 
             case SELECT -> WriteMode.asExistsPolicy(m_writeMode.m_writeMode);
             };
         }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(m_list, m_writeMode);
+        }
+
+        @Override
+        public boolean equals(final Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (obj == null) {
+                return false;
+            }
+            if (getClass() != obj.getClass()) {
+                return false;
+            }
+            var other = (WithCreateListsAndSystemLists) obj;
+            return Objects.equals(m_list, other.m_list) && Objects.equals(m_writeMode, other.m_writeMode);
+        }
+
+        @Override
+        public WithCreateListsAndSystemLists copy() {
+            final var result = new WithCreateListsAndSystemLists();
+            result.m_list = m_list.copy();
+            result.m_showSystemLists.m_showSystemLists = m_showSystemLists.m_showSystemLists;
+            result.m_writeMode = m_writeMode.copy();
+            return result;
+        }
+    }
+
+    /**
+     * Reference to the existing list selection field within {@link ListParameters}.
+     */
+    public static final class ExistingListRef implements ParameterReference<String> {
     }
 
     @Layout(SharepointListSection.Tail.class)
-    static sealed class ListParameters implements NodeParameters {
+    static sealed class ListParameters implements NodeParameters, DeepCopy<ListParameters> {
 
         private static final String EXISTING_LIST_DESCRIPTION = """
                 An existing SharePoint list. The drop down menu shows lists in the format &lt;display-name&gt;
@@ -328,9 +433,6 @@ public abstract sealed class SharepointListParameters implements NodeParameters 
         String m_existingList = "";
 
         static final class ExistingListWRef implements Modification.Reference {
-        }
-
-        static final class ExistingListRef implements ParameterReference<String> {
         }
 
         @Override
@@ -362,6 +464,35 @@ public abstract sealed class SharepointListParameters implements NodeParameters 
 
         String getExistingListDisplayName() {
             return getExistingListField(2);
+        }
+
+        @Override
+        public ListParameters copy() {
+            final var result = new ListParameters();
+            result.m_checkExistenceInDialog = m_checkExistenceInDialog;
+            result.m_existingList = m_existingList;
+            return result;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(m_checkExistenceInDialog, m_existingList);
+        }
+
+        @Override
+        public boolean equals(final Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (obj == null) {
+                return false;
+            }
+            if (getClass() != obj.getClass()) {
+                return false;
+            }
+            var other = (ListParameters) obj;
+            return m_checkExistenceInDialog == other.m_checkExistenceInDialog
+                    && Objects.equals(m_existingList, other.m_existingList);
         }
 
     }
@@ -421,6 +552,39 @@ public abstract sealed class SharepointListParameters implements NodeParameters 
                 super.validate();
             }
         }
+
+        @Override
+        public CreateListParameters copy() {
+            final var result = new CreateListParameters();
+            result.m_checkExistenceInDialog = m_checkExistenceInDialog;
+            result.m_existingList = m_existingList;
+            result.m_newListName = m_newListName;
+            result.m_listMode = m_listMode;
+            return result;
+        }
+
+        @Override
+        public int hashCode() {
+            final var prime = 31;
+            int result = super.hashCode();
+            result = prime * result + Objects.hash(m_listMode, m_newListName);
+            return result;
+        }
+
+        @Override
+        public boolean equals(final Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (!super.equals(obj)) {
+                return false;
+            }
+            if (getClass() != obj.getClass()) {
+                return false;
+            }
+            var other = (CreateListParameters) obj;
+            return m_listMode == other.m_listMode && Objects.equals(m_newListName, other.m_newListName);
+        }
     }
 
     static final class ShowSystemLists implements NodeParameters {
@@ -431,6 +595,8 @@ public abstract sealed class SharepointListParameters implements NodeParameters 
         @Effect(predicate = CreateListSelected.class, type = EffectType.HIDE)
         @Layout(SharepointListSection.Tail.class)
         @ValueReference(ShowSystemListsRef.class)
+        @Persistor(ShowSystemLists.NoFlowVariablesPersistor.class)
+        @Migration(ShowOldFlowVariableMigration.class)
         boolean m_showSystemLists;
 
         static final class ShowSystemListsRef implements ParameterReference<Boolean> {
@@ -442,9 +608,42 @@ public abstract sealed class SharepointListParameters implements NodeParameters 
             }
         }
 
+        private static final String CFG_KEY = "showSystemLists";
+
+        static final class NoFlowVariablesPersistor implements NodeParametersPersistor<Boolean> {
+
+            @Override
+            public Boolean load(final NodeSettingsRO settings) {
+                return settings.getBoolean(CFG_KEY, false);
+            }
+
+            @Override
+            public void save(final Boolean param, final NodeSettingsWO settings) {
+                settings.addBoolean(CFG_KEY, param);
+            }
+
+            @Override
+            public String[][] getConfigPaths() {
+                return new String[0][];
+            }
+        }
+
+        static final class ShowOldFlowVariableMigration implements NodeParametersMigration<Boolean> {
+            static Boolean load(final NodeSettingsRO settings) {
+                throw new IllegalStateException("This should never be called");
+            }
+
+            @Override
+            public List<ConfigMigration<Boolean>> getConfigMigrations() {
+                return List.of(ConfigMigration.builder(ShowOldFlowVariableMigration::load) //
+                    .withMatcher(s -> false) // never match, this is only to show the deprecated flow variable
+                    .withDeprecatedConfigPath(CFG_KEY) //
+                    .build());
+            }
+        }
     }
 
-    static final class ListWriteMode implements NodeParameters {
+    static final class ListWriteMode implements NodeParameters, DeepCopy<ListWriteMode> {
         @Widget(title = "List write mode", //
                 description = "How to write to the selected list.")
         @ValueSwitchWidget
@@ -460,6 +659,34 @@ public abstract sealed class SharepointListParameters implements NodeParameters 
         @Migration(IfListExistsMigration.class)
         @Effect(predicate = CreateListSelected.class, type = EffectType.SHOW)
         ListExistsPolicy m_ifListExists = ListExistsPolicy.FAIL;
+
+        @Override
+        public ListWriteMode copy() {
+            final var result = new ListWriteMode();
+            result.m_ifListExists = m_ifListExists;
+            result.m_writeMode = m_writeMode;
+            return result;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(m_ifListExists, m_writeMode);
+        }
+
+        @Override
+        public boolean equals(final Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (obj == null) {
+                return false;
+            }
+            if (getClass() != obj.getClass()) {
+                return false;
+            }
+            var other = (ListWriteMode) obj;
+            return m_ifListExists == other.m_ifListExists && m_writeMode == other.m_writeMode;
+        }
     }
 
     enum WriteMode {
@@ -576,88 +803,6 @@ public abstract sealed class SharepointListParameters implements NodeParameters 
         }
     }
 
-    /**
-     * Choices provider for SharePoint lists.
-     */
-    static class ListChoicesProvider extends DebouncedChoicesProvider<List<StringChoice>>
-            implements StringChoicesProvider {
-
-        private static final AtomicReference<Thread> DEBOUNCE_LOCK = new AtomicReference<>();
-        private static final AtomicLong LAST_TIME_CALLED = new AtomicLong();
-
-        private Supplier<SharepointSiteParameters> m_siteParams;
-
-        ListChoicesProvider() {
-            super(DEBOUNCE_TIME, DEBOUNCE_LOCK, LAST_TIME_CALLED);
-        }
-
-        @Override
-        public void init(final StateProviderInitializer initializer) {
-            initializer.computeAfterOpenDialog();
-            m_siteParams = initializer.computeFromValueSupplier(SharepointSiteParameters.Ref.class);
-        }
-
-        protected boolean showSystemLists() {
-            return false;
-        }
-
-        @Override
-        protected List<StringChoice> computeStateDebounced(final NodeParametersInput context) {
-            try {
-                final var site = m_siteParams.get();
-                final var client = createClient(context);
-                final var siteId = site.getSiteId(client);
-
-                return listLists(client, siteId, showSystemLists());
-            } catch (IOException | IllegalStateException | GraphServiceException ignored) { // NOSONAR
-                // avoid log spam in dialog
-                return List.of();
-            }
-        }
-
-        @Override
-        protected List<StringChoice> bounced() {
-            return List.of();
-        }
-
-        private static List<StringChoice> listLists(final GraphServiceClient<Request> client, final String siteId,
-                final boolean showSystemLists) {
-            final var result = new ArrayList<StringChoice>();
-            final var opt = showSystemLists ? SYSLISTS_OPTION : Collections.<Option>emptyList();
-
-            var nextRequest = client.sites(siteId).lists();
-
-            while (nextRequest != null) {
-                final var resp = nextRequest.buildRequest(opt).get();
-                for (final var list : resp.getCurrentPage()) {
-                    final var displayText = list.displayName + " (" + list.name + ")"
-                            + (list.system != null ? " (system)" : "");
-                    final var id = String.join("\0", list.id, list.name, list.displayName);
-                    result.add(new StringChoice(id, displayText));
-                }
-                nextRequest = resp.getNextPage();
-            }
-
-            result.sort(Comparator.comparing(StringChoice::text));
-            return result;
-        }
-    }
-
-    static final class ListWithSystemListsChoicesProvider extends ListChoicesProvider {
-        private Supplier<Boolean> m_showSystemLists;
-
-        @Override
-        public void init(final StateProviderInitializer initializer) {
-            m_showSystemLists = initializer.computeFromValueSupplier(ShowSystemListsRef.class);
-            super.init(initializer);
-        }
-
-        @Override
-        protected boolean showSystemLists() {
-            return m_showSystemLists.get();
-        }
-    }
-
     static class ReplaceListChoicesModifier implements Modification.Modifier {
 
         private final Class<? extends ListChoicesProvider> m_providerClass;
@@ -673,79 +818,6 @@ public abstract sealed class SharepointListParameters implements NodeParameters 
                     .modify();
         }
 
-    }
-
-    private static GraphServiceClient<Request> createClient(final NodeParametersInput context) throws IOException {
-        final var credSpec = (CredentialPortObjectSpec) context.getInPortSpec(0)
-                .orElseThrow(() -> new IOException("Credential port not connected"));
-
-        try {
-            final var authProvider = GraphCredentialUtil.createAuthenticationProvider(credSpec);
-            return GraphApiUtil.createClient(authProvider, DIALOG_CLIENT_TIMEOUT_MILLIS, DIALOG_CLIENT_TIMEOUT_MILLIS);
-        } catch (NoSuchCredentialException | IOException ex) {
-            throw new IOException("Failed to create client: " + ex.getMessage(), ex);
-        }
-    }
-
-    static final class ListNameChecker extends DebouncedChoicesProvider<String> implements StateProvider<String> {
-
-        private static final AtomicReference<Thread> DEBOUNCE_LOCK = new AtomicReference<>();
-        private static final AtomicLong LAST_TIME_CALLED = new AtomicLong();
-
-        private Supplier<SharepointSiteParameters> m_siteParams;
-        private Supplier<String> m_newName;
-
-        ListNameChecker() {
-            super(DEBOUNCE_TIME, DEBOUNCE_LOCK, LAST_TIME_CALLED);
-        }
-
-        @Override
-        public void init(final StateProviderInitializer initializer) {
-            initializer.computeAfterOpenDialog();
-            m_siteParams = initializer.computeFromValueSupplier(SharepointSiteParameters.Ref.class);
-            m_newName = initializer.computeFromValueSupplier(NewListRef.class);
-        }
-
-        @Override
-        protected Optional<String> preDebounceCheck(final NodeParametersInput context) {
-            final var value = m_newName.get();
-            if (value.isEmpty()) {
-                return Optional.of(""); // special won't check value as NotBlankValidation already present
-            } else {
-                return Optional.empty();
-            }
-        }
-
-        @Override
-        protected String computeStateDebounced(final NodeParametersInput context) {
-            try {
-                final var site = m_siteParams.get();
-                final var client = createClient(context);
-                final var siteId = site.getSiteId(client);
-
-                final var page = client.sites(siteId).lists().buildRequest(getFilter(m_newName.get())) //
-                        .get().getCurrentPage();
-
-                CheckUtils.checkSetting(page.isEmpty() || page.stream().anyMatch(l -> l.system == null),
-                        "Name cannot be used because a read-only system list with that name already exists.");
-            } catch (InvalidSettingsException e) { // NOSONAR thrown by us
-                return e.getMessage();
-            } catch (IOException | IllegalStateException | GraphServiceException ignore) { // NOSONAR
-                // do not spam dialog
-            }
-            return null;
-        }
-
-        private static List<Option> getFilter(final String name) {
-            return List.of( //
-                    new QueryOption("select", "system,displayName"), //
-                    new QueryOption("filter", "displayName eq '%s'".formatted(name.replace("'", "''"))));
-        }
-
-        @Override
-        protected String bounced() {
-            return null;
-        }
     }
 
     // Copy the previously computed validation
@@ -944,21 +1016,6 @@ public abstract sealed class SharepointListParameters implements NodeParameters 
             }
             return ListExistsPolicy.FAIL;
         }
-    }
-
-    static class SetTrueIfOpenedInDialog implements StateProvider<Boolean> {
-
-        @Override
-        public void init(final StateProviderInitializer initializer) {
-            initializer.computeBeforeOpenDialog();
-
-        }
-
-        @Override
-        public Boolean computeState(final NodeParametersInput parametersInput) throws StateComputationFailureException {
-            return true;
-        }
-
     }
 
     /**
