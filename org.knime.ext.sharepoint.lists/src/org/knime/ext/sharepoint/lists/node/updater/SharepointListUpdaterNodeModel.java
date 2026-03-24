@@ -100,8 +100,12 @@ final class SharepointListUpdaterNodeModel extends WebUINodeModel<SharepointList
                     "No list selected. Please select a list.");
         }
 
-        final var colId = params.m_idColumn;
+        // Auto-guess the ID column if not set yet.
+        if (SharepointListUpdaterNodeParameters.isDefaultIdColumn(params.m_idColumn)) {
+            params.setIdColumn(SharepointListUpdaterNodeParameters.autoGuessIdColumn(inputTableSpec));
+        }
 
+        final var colId = params.m_idColumn;
         if (colId.getEnumChoice().isEmpty()) {
             CheckUtils.checkSetting(inputTableSpec.containsName(colId.getStringChoice()),
                     "Please select a column containing the item ID");

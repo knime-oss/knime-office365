@@ -47,8 +47,10 @@
 package org.knime.ext.sharepoint.lists.node.updater;
 
 import java.util.Optional;
+import java.util.function.Supplier;
 
 import org.knime.core.data.DataColumnSpec;
+import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.StringValue;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
@@ -64,9 +66,11 @@ import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.migration.LoadDefaultsForAbsentFields;
 import org.knime.node.parameters.migration.Migration;
 import org.knime.node.parameters.persistence.legacy.SettingsModelColumnNameMigration;
+import org.knime.node.parameters.updates.ParameterReference;
 import org.knime.node.parameters.updates.StateProvider;
 import org.knime.node.parameters.updates.ValueProvider;
 import org.knime.node.parameters.updates.ValueReference;
+import org.knime.node.parameters.updates.internal.StateProviderInitializerInternal;
 import org.knime.node.parameters.widget.choices.ChoicesProvider;
 import org.knime.node.parameters.widget.choices.util.CompatibleColumnsProvider;
 
@@ -92,7 +96,11 @@ final class SharepointListUpdaterNodeParameters implements NodeParameters {
     @ChoicesProvider(IdColumnProvider.class)
     @Migration(ColumnSelectionMigration.class)
     @ValueProvider(DefaultIdColumnProvider.class)
+    @ValueReference(IdColumnRef.class)
     StringOrEnum<RowIDChoice> m_idColumn = new StringOrEnum<>("ID");
+
+    interface IdColumnRef extends ParameterReference<StringOrEnum<RowIDChoice>> {
+    }
 
     @PersistEmbedded
     TimeoutParameters m_timeout = new TimeoutParameters();
@@ -106,40 +114,49 @@ final class SharepointListUpdaterNodeParameters implements NodeParameters {
 
     static final class DefaultIdColumnProvider implements StateProvider<StringOrEnum<RowIDChoice>> {
 
-        private static final String PREFERRED = "ID";
+        static final String PREFERRED = "ID";
+        private Supplier<StringOrEnum<RowIDChoice>> m_idColSupplier;
 
         @Override
         public void init(final StateProviderInitializer initializer) {
-            initializer.computeAfterOpenDialog();
+            ((StateProviderInitializerInternal) initializer).computeOnParametersLoaded();
+            m_idColSupplier = initializer.getValueSupplier(IdColumnRef.class);
         }
 
         @Override
         public StringOrEnum<RowIDChoice> computeState(final NodeParametersInput parametersInput)
                 throws StateComputationFailureException {
-            final var table = parametersInput.getInTable(1);
-
-            if (table.isEmpty()) {
-                return new StringOrEnum<>(PREFERRED);
+            if (!isDefaultIdColumn(m_idColSupplier.get())) {
+                throw new StateComputationFailureException();
             }
-
-            final var spec = table.get().getDataTableSpec();
-
-            final var pref = Optional.ofNullable(spec.getColumnSpec(PREFERRED)) //
-                    .map(DataColumnSpec::getType) //
-                    .filter(t -> t.isCompatible(StringValue.class));
-
-            if (pref.isPresent()) {
-                return new StringOrEnum<>(PREFERRED);
-            }
-
-            // return first compatible column or row id
-            return spec.stream() //
-                    .filter(s -> s.getType().isCompatible(StringValue.class)) //
-                    .map(DataColumnSpec::getName) //
-                    .map(StringOrEnum<RowIDChoice>::new) //
-                    .findFirst() //
-                    .orElse(new StringOrEnum<>(RowIDChoice.ROW_ID));
+            return autoGuessIdColumn(parametersInput.getInTableSpec(1).orElse(null));
         }
+    }
+
+    static StringOrEnum<RowIDChoice> autoGuessIdColumn(final DataTableSpec inSpec) {
+        if (inSpec == null) {
+            return new StringOrEnum<>(DefaultIdColumnProvider.PREFERRED);
+        }
+        final var pref = Optional.ofNullable(inSpec.getColumnSpec(DefaultIdColumnProvider.PREFERRED)) //
+                .map(DataColumnSpec::getType) //
+                .filter(t -> t.isCompatible(StringValue.class));
+
+        if (pref.isPresent()) {
+            return new StringOrEnum<>(DefaultIdColumnProvider.PREFERRED);
+        }
+
+        // return first compatible column or row id
+        return inSpec.stream() //
+                .filter(s -> s.getType().isCompatible(StringValue.class)) //
+                .map(DataColumnSpec::getName) //
+                .map(StringOrEnum<RowIDChoice>::new) //
+                .findFirst() //
+                .orElse(new StringOrEnum<>(RowIDChoice.ROW_ID));
+    }
+
+    static boolean isDefaultIdColumn(final StringOrEnum<RowIDChoice> idColumn) {
+        return idColumn.getEnumChoice().isEmpty()
+                && DefaultIdColumnProvider.PREFERRED.equals(idColumn.getStringChoice());
     }
 
     static final class ColumnSelectionMigration extends SettingsModelColumnNameMigration {
@@ -154,4 +171,9 @@ final class SharepointListUpdaterNodeParameters implements NodeParameters {
         m_list.validate();
         m_timeout.validate();
     }
+
+    void setIdColumn(final StringOrEnum<RowIDChoice> idColumn) {
+        m_idColumn = idColumn;
+    }
+
 }
