@@ -133,7 +133,7 @@ final class SharepointListReaderTransformationParametersStateProvidersTest exten
             }
         };
         final var inputPortObject = new CredentialPortObject(inputSpec);
-        return NodeParametersInputImpl.createDefaultNodeSettingsContext(new PortType[]{CredentialPortObject.TYPE},
+        return NodeParametersInputImpl.createNodeParametersInput(new PortType[]{CredentialPortObject.TYPE},
             new PortObjectSpec[]{inputSpec}, null, null, new PortObject[]{inputPortObject});
     }
 
