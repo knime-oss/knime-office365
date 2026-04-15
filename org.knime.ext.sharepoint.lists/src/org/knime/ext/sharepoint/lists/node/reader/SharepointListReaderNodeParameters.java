@@ -50,8 +50,8 @@ package org.knime.ext.sharepoint.lists.node.reader;
 
 import org.knime.base.node.io.filehandling.webui.reader2.AbstractConfigIDSaver;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.additionalsave.SaveAdditional;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
+import org.knime.node.parameters.experimental.additionalsave.SaveAdditional;
+import org.knime.node.parameters.legacy.persistence.PersistWithin.PersistEmbedded;
 import org.knime.ext.sharepoint.parameters.TimeoutsSection;
 import org.knime.filehandling.core.node.table.reader.config.tablespec.ConfigID;
 import org.knime.node.parameters.Advanced;

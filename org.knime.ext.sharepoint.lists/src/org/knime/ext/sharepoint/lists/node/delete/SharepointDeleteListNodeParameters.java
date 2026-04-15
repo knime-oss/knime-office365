@@ -51,8 +51,8 @@ package org.knime.ext.sharepoint.lists.node.delete;
 import java.util.Optional;
 
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.legacy.persistence.PersistWithin.PersistEmbedded;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.ext.sharepoint.lists.node.SharepointListParameters;
 import org.knime.ext.sharepoint.parameters.SharepointSiteParameters;
 import org.knime.ext.sharepoint.parameters.TimeoutParameters;

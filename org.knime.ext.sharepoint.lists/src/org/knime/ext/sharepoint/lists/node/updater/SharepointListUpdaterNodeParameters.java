@@ -53,10 +53,10 @@ import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.StringValue;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.singleselection.RowIDChoice;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.singleselection.StringOrEnum;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
+import org.knime.node.parameters.legacy.persistence.PersistWithin.PersistEmbedded;
+import org.knime.node.parameters.widget.choices.RowIDChoice;
+import org.knime.node.parameters.widget.choices.StringOrEnum;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.ext.sharepoint.lists.node.SharepointListParameters;
 import org.knime.ext.sharepoint.parameters.SharepointSiteParameters;
 import org.knime.ext.sharepoint.parameters.TimeoutParameters;
@@ -65,7 +65,7 @@ import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.migration.LoadDefaultsForAbsentFields;
 import org.knime.node.parameters.migration.Migration;
-import org.knime.node.parameters.persistence.legacy.SettingsModelColumnNameMigration;
+import org.knime.node.parameters.legacy.widget.choices.SettingsModelColumnNameMigration;
 import org.knime.node.parameters.updates.ParameterReference;
 import org.knime.node.parameters.updates.StateProvider;
 import org.knime.node.parameters.updates.ValueProvider;
@@ -125,9 +125,9 @@ final class SharepointListUpdaterNodeParameters implements NodeParameters {
 
         @Override
         public StringOrEnum<RowIDChoice> computeState(final NodeParametersInput parametersInput)
-                throws StateComputationFailureException {
+                throws StateComputationAbortException {
             if (!isDefaultIdColumn(m_idColSupplier.get())) {
-                throw new StateComputationFailureException();
+                throw new StateComputationAbortException();
             }
             return autoGuessIdColumn(parametersInput.getInTableSpec(1).orElse(null));
         }

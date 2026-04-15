@@ -56,9 +56,9 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.context.DeepCopy;
 import org.knime.core.node.util.CheckUtils;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.PersistWithin.PersistEmbedded;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
+import org.knime.node.parameters.legacy.persistence.PersistWithin;
+import org.knime.node.parameters.legacy.persistence.PersistWithin.PersistEmbedded;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.ext.sharepoint.lists.node.SharepointListParameters;
 import org.knime.ext.sharepoint.lists.node.reader.SharepointListReaderParameters.DataParameters.LimitRows.LimitRowsPersistor;
 import org.knime.ext.sharepoint.lists.node.reader.SharepointListReaderParameters.DataParameters.SkipRows.SkipRowsPersistor;
@@ -186,7 +186,7 @@ public final class SharepointListReaderParameters
 
                 @Override
                 public Long computeState(final NodeParametersInput parametersInput)
-                        throws StateComputationFailureException {
+                        throws StateComputationAbortException {
                     return m_lastSkipRow.get();
                 }
             }
@@ -203,8 +203,8 @@ public final class SharepointListReaderParameters
 
                 @Override
                 public Long computeState(final NodeParametersInput parametersInput)
-                        throws StateComputationFailureException {
-                    return m_skipRows.get().orElseThrow(StateComputationFailureException::new);
+                        throws StateComputationAbortException {
+                    return m_skipRows.get().orElseThrow(StateComputationAbortException::new);
                 }
             }
 
@@ -278,7 +278,7 @@ public final class SharepointListReaderParameters
 
                 @Override
                 public Long computeState(final NodeParametersInput parametersInput)
-                        throws StateComputationFailureException {
+                        throws StateComputationAbortException {
                     return m_lastLimitRow.get();
                 }
             }
@@ -295,8 +295,8 @@ public final class SharepointListReaderParameters
 
                 @Override
                 public Long computeState(final NodeParametersInput parametersInput)
-                        throws StateComputationFailureException {
-                    return m_limitRows.get().orElseThrow(StateComputationFailureException::new);
+                        throws StateComputationAbortException {
+                    return m_limitRows.get().orElseThrow(StateComputationAbortException::new);
                 }
             }
 

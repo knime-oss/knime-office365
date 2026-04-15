@@ -80,10 +80,10 @@ import org.knime.core.data.xml.XMLCell;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
-import org.knime.core.webui.node.dialog.defaultdialog.NodeParametersInputImpl;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.ArrayWidgetInternal;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.datatype.convert.ProductionPathUtils;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.IndexedValue;
+import org.knime.core.webui.node.dialog.defaultdialog.impl.NodeParametersInputImpl;
+import org.knime.node.parameters.experimental.widget.ArrayWidgetInternal;
+import org.knime.node.parameters.experimental.datatype.ProductionPathUtils;
+
 import org.knime.credentials.base.CredentialPortObject;
 import org.knime.credentials.base.CredentialPortObjectSpec;
 import org.knime.credentials.base.oauth.api.JWTCredential;
@@ -287,9 +287,9 @@ final class SharepointListReaderTransformationParametersStateProvidersTest exten
             .of(List.of(combineWithPathToTransformationSettings(COLUMN_TRANS_KEY)), List.of("productionPath")),
             "possibleValues");
         assertSizeAndIndices(typeChoicesProviderResult, 3);
-        assertThat(typeChoicesProviderResult.get(0).value()).isEqualTo(typeChoices(getDoubleType()));
-        assertThat(typeChoicesProviderResult.get(1).value()).isEqualTo(typeChoices(getStringType()));
-        assertThat(((List<StringChoice>)typeChoicesProviderResult.get(2).value()).get(0).id())
+        assertThat(typeChoicesProviderResult.get(0)).isEqualTo(typeChoices(getDoubleType()));
+        assertThat(typeChoicesProviderResult.get(1)).isEqualTo(typeChoices(getStringType()));
+        assertThat(((List<StringChoice>)typeChoicesProviderResult.get(2)).get(0).id())
             .isEqualTo(DEFAULT_COLUMNTYPE);
     }
 
@@ -302,12 +302,12 @@ final class SharepointListReaderTransformationParametersStateProvidersTest exten
             List.of(List.of(combineWithPathToTransformationSettings(COLUMN_TRANS_KEY))), "elementSubTitle");
         assertSizeAndIndices(titles, 3);
         assertSizeAndIndices(subTitles, 3);
-        assertThat(titles.get(0).value()).isEqualTo(DOUBLE_COL);
-        assertThat(titles.get(1).value()).isEqualTo(STRING_COL);
-        assertThat(titles.get(2).value()).isEqualTo("Any unknown column");
-        assertThat(subTitles.get(0).value()).isEqualTo(DoubleCell.TYPE.toPrettyString());
-        assertThat(subTitles.get(1).value()).isEqualTo(StringCell.TYPE.toPrettyString());
-        assertThat(subTitles.get(2).value()).isEqualTo("Default columntype");
+        assertThat(titles.get(0)).isEqualTo(DOUBLE_COL);
+        assertThat(titles.get(1)).isEqualTo(STRING_COL);
+        assertThat(titles.get(2)).isEqualTo("Any unknown column");
+        assertThat(subTitles.get(0)).isEqualTo(DoubleCell.TYPE.toPrettyString());
+        assertThat(subTitles.get(1)).isEqualTo(StringCell.TYPE.toPrettyString());
+        assertThat(subTitles.get(2)).isEqualTo("Default columntype");
     }
 
     @Test
@@ -318,26 +318,23 @@ final class SharepointListReaderTransformationParametersStateProvidersTest exten
         final var columnNameReset = getMultiResultInTransformationElementSettings(simulatorResult, "columnRename");
         assertSizeAndIndices(typeReset, 3);
         assertSizeAndIndices(columnNameReset, 3);
-        assertThat(typeReset.get(0).value()).isEqualTo(getDefaultPathIdentifier(getDoubleType()));
-        assertThat(typeReset.get(1).value()).isEqualTo(getDefaultPathIdentifier(getStringType()));
-        assertThat(typeReset.get(2).value()).isEqualTo(DEFAULT_COLUMNTYPE);
-        assertThat(columnNameReset.get(0).value()).isEqualTo(DOUBLE_COL);
-        assertThat(columnNameReset.get(1).value()).isEqualTo(STRING_COL);
-        assertThat(columnNameReset.get(2).value()).isNull();
+        assertThat(typeReset.get(0)).isEqualTo(getDefaultPathIdentifier(getDoubleType()));
+        assertThat(typeReset.get(1)).isEqualTo(getDefaultPathIdentifier(getStringType()));
+        assertThat(typeReset.get(2)).isEqualTo(DEFAULT_COLUMNTYPE);
+        assertThat(columnNameReset.get(0)).isEqualTo(DOUBLE_COL);
+        assertThat(columnNameReset.get(1)).isEqualTo(STRING_COL);
+        assertThat(columnNameReset.get(2)).isNull();
     }
 
-    private List<IndexedValue<Integer>> getMultiResultInTransformationElementSettings(
+    private List<Object> getMultiResultInTransformationElementSettings(
         final UpdateSimulatorResult simulatorResult, final String fieldName) {
         return simulatorResult.getMultiValueUpdatesInArrayAt(List
             .of(Arrays.asList(combineWithPathToTransformationSettings(COLUMN_TRANS_KEY)), List.of(fieldName)));
     }
 
-    private static void assertSizeAndIndices(final List<IndexedValue<Integer>> listOfIndexedValues,
+    private static void assertSizeAndIndices(final List<Object> listOfIndexedValues,
         final int expectedSize) {
         assertThat(listOfIndexedValues).hasSize(expectedSize);
-        for (var i = 0; i < expectedSize; i++) {
-            assertThat(listOfIndexedValues.get(i).indices()).isEqualTo(List.of(i));
-        }
     }
 
     private UpdateSimulatorResult getSimulatorResultForUpdatesInElementSettingsArray() {

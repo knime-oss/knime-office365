@@ -64,10 +64,10 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.context.DeepCopy;
 import org.knime.core.node.util.CheckUtils;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.validation.custom.CustomValidation;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.validation.custom.CustomValidationProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.validation.custom.ValidationCallback;
+import org.knime.node.parameters.updates.StateComputationAbortException;
+import org.knime.node.parameters.experimental.validation.CustomValidation;
+import org.knime.node.parameters.experimental.validation.CustomValidationProvider;
+import org.knime.node.parameters.experimental.validation.ValidationCallback;
 import org.knime.credentials.base.CredentialPortObjectSpec;
 import org.knime.credentials.base.NoSuchCredentialException;
 import org.knime.ext.sharepoint.GraphApiUtil;
@@ -244,7 +244,7 @@ public final class SharepointSiteParameters implements NodeParameters, DeepCopy<
 
         @Override
         public Optional<Message> computeState(final NodeParametersInput parametersInput)
-                throws StateComputationFailureException {
+                throws StateComputationAbortException {
             try {
                 createClient(parametersInput);
                 return Optional.empty();
@@ -501,8 +501,8 @@ public final class SharepointSiteParameters implements NodeParameters, DeepCopy<
         }
 
         @Override
-        public String computeState(final NodeParametersInput parametersInput) throws StateComputationFailureException {
-            return m_subsite.get().orElseThrow(StateComputationFailureException::new);
+        public String computeState(final NodeParametersInput parametersInput) throws StateComputationAbortException {
+            return m_subsite.get().orElseThrow(StateComputationAbortException::new);
         }
     }
 
@@ -518,7 +518,7 @@ public final class SharepointSiteParameters implements NodeParameters, DeepCopy<
         }
 
         @Override
-        public String computeState(final NodeParametersInput parametersInput) throws StateComputationFailureException {
+        public String computeState(final NodeParametersInput parametersInput) throws StateComputationAbortException {
             return m_lastSubsite.get();
         }
     }

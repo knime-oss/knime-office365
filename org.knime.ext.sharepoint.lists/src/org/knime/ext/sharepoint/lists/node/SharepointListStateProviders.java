@@ -64,7 +64,7 @@ import java.util.function.Supplier;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.util.CheckUtils;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.credentials.base.CredentialPortObjectSpec;
 import org.knime.credentials.base.NoSuchCredentialException;
 import org.knime.ext.sharepoint.GraphApiUtil;
@@ -249,7 +249,7 @@ final class SharepointListStateProviders {
         }
 
         @Override
-        public Boolean computeState(final NodeParametersInput parametersInput) throws StateComputationFailureException {
+        public Boolean computeState(final NodeParametersInput parametersInput) throws StateComputationAbortException {
             return true;
         }
 

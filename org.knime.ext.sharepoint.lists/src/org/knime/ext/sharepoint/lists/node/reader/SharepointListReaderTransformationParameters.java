@@ -62,9 +62,9 @@ import org.knime.base.node.io.filehandling.webui.reader2.TransformationParameter
 import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.util.Pair;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.dirty.DirtyTracker;
-import org.knime.core.webui.node.dialog.defaultdialog.internal.widget.ArrayWidgetInternal;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
+import org.knime.node.parameters.experimental.dirty.DirtyTracker;
+import org.knime.node.parameters.experimental.widget.ArrayWidgetInternal;
+import org.knime.node.parameters.modification.Modification;
 import org.knime.filehandling.core.node.table.reader.DefaultTableTransformation;
 import org.knime.filehandling.core.node.table.reader.config.tablespec.ConfigID;
 import org.knime.filehandling.core.node.table.reader.config.tablespec.DefaultTableSpecConfig;

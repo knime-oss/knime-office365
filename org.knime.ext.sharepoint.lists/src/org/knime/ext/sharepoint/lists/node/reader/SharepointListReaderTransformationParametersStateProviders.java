@@ -62,7 +62,7 @@ import org.knime.base.node.io.filehandling.webui.reader2.TransformationParameter
 import org.knime.base.node.io.filehandling.webui.reader2.TransformationParametersStateProvidersCommon.TransformationElementSettingsRef;
 import org.knime.core.data.DataType;
 import org.knime.core.node.NodeLogger;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.credentials.base.CredentialPortObjectSpec;
 import org.knime.credentials.base.NoSuchCredentialException;
 import org.knime.ext.sharepoint.GraphApiUtil;
@@ -151,7 +151,7 @@ final class SharepointListReaderTransformationParametersStateProviders {
          * package-private for testing
          */
         static SharepointListReadingClient createClient(final CredentialPortObjectSpec credSpec,
-            final int connectionTimeoutMillis, final int readTimeoutMillis) throws StateComputationFailureException {
+            final int connectionTimeoutMillis, final int readTimeoutMillis) throws StateComputationAbortException {
             try {
                 final var graphClient =
                     GraphApiUtil.createClient(GraphCredentialUtil.createAuthenticationProvider(credSpec),
@@ -160,7 +160,7 @@ final class SharepointListReaderTransformationParametersStateProviders {
             } catch (NoSuchCredentialException | IOException e) {
                 // TODO NOSONAR Implement error at widget
                 LOGGER.info("Could not create Graph client", e);
-                throw new StateComputationFailureException();
+                throw new StateComputationAbortException();
             }
         }
 
