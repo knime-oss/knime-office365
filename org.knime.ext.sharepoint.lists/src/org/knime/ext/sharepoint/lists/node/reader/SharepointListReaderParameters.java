@@ -56,12 +56,9 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.context.DeepCopy;
 import org.knime.core.node.util.CheckUtils;
-import org.knime.node.parameters.legacy.persistence.PersistWithin;
-import org.knime.node.parameters.legacy.persistence.PersistWithin.PersistEmbedded;
-import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.ext.sharepoint.lists.node.SharepointListParameters;
-import org.knime.ext.sharepoint.lists.node.reader.SharepointListReaderParameters.DataParameters.LimitRows.LimitRowsPersistor;
-import org.knime.ext.sharepoint.lists.node.reader.SharepointListReaderParameters.DataParameters.SkipRows.SkipRowsPersistor;
+import org.knime.ext.sharepoint.lists.node.reader.SharepointListReaderParameters.DataAreaParameters.LimitRows.LimitRowsPersistor;
+import org.knime.ext.sharepoint.lists.node.reader.SharepointListReaderParameters.DataAreaParameters.SkipRows.SkipRowsPersistor;
 import org.knime.ext.sharepoint.parameters.SharepointSiteParameters;
 import org.knime.ext.sharepoint.parameters.TimeoutParameters;
 import org.knime.filehandling.core.node.table.reader.config.DefaultTableReadConfig;
@@ -71,10 +68,13 @@ import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.layout.Layout;
+import org.knime.node.parameters.legacy.persistence.PersistWithin;
+import org.knime.node.parameters.legacy.persistence.PersistWithin.PersistEmbedded;
 import org.knime.node.parameters.persistence.NodeParametersPersistor;
 import org.knime.node.parameters.persistence.Persist;
 import org.knime.node.parameters.persistence.Persistor;
 import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.node.parameters.updates.StateProvider;
 import org.knime.node.parameters.updates.ValueProvider;
 import org.knime.node.parameters.updates.ValueReference;
@@ -101,7 +101,7 @@ public final class SharepointListReaderParameters
     }
 
     @Persist(configKey = "limit_rows")
-    DataParameters m_data = new DataParameters();
+    DataAreaParameters m_dataArea = new DataAreaParameters();
 
     @PersistWithin("advanced")
     TimeoutParameters m_timeout = new TimeoutParameters();
@@ -112,16 +112,16 @@ public final class SharepointListReaderParameters
         result.m_settings.m_site = m_settings.m_site.copy();
         result.m_settings.m_list = m_settings.m_list.copy();
         result.m_timeout = m_timeout.copy();
-        result.m_data = m_data.copy();
+        result.m_dataArea = m_dataArea.copy();
         return result;
     }
 
     ConfigID saveToConfig(final SharepointListReaderMultiTableReadConfig config) {
         final var rsc = config.getReaderSpecificConfig();
-        rsc.m_data = m_data;
+        rsc.m_dataArea = m_dataArea;
         rsc.m_settings = m_settings;
         rsc.m_timeout = m_timeout;
-        m_data.saveTo(config.getTableReadConfig());
+        m_dataArea.saveTo(config.getTableReadConfig());
         return config.getConfigID();
     }
 
@@ -130,7 +130,7 @@ public final class SharepointListReaderParameters
         m_settings.m_site.validate();
         m_settings.m_list.validate();
         m_timeout.validate();
-        m_data.validate();
+        m_dataArea.validate();
     }
 
     /**
@@ -148,21 +148,21 @@ public final class SharepointListReaderParameters
     }
 
     /**
-     * Parameters for limiting rows.
+     * Parameters for skipping and limiting rows.
      */
-    static final class DataParameters implements NodeParameters, DeepCopy<DataParameters> {
+    static final class DataAreaParameters implements NodeParameters, DeepCopy<DataAreaParameters> {
 
         static final class SkipRows implements NodeParameters {
 
             private static final long DEFAULT = 1;
 
-            @Widget(title = "Skip rows", description = """
+            @Widget(title = "Skip first data rows", description = """
                     If enabled, skip the specified number of data rows starting from the beginning
                     of the list.""")
             @ValueReference(SkipRowsRef.class)
             @NumberInputWidget(minValidation = IsNonNegativeValidation.class)
             @OptionalWidget(defaultProvider = SkipRowsDefault.class)
-            @Layout(SharepointListReaderNodeParameters.DataSection.class)
+            @Layout(SharepointListReaderNodeParameters.DataAreaSection.class)
             Optional<Long> m_displayedSkipRows = Optional.empty();
 
             @ValueReference(LastSkipRowsRef.class)
@@ -251,10 +251,10 @@ public final class SharepointListReaderParameters
             @ValueReference(LimitRowsRef.class)
             @NumberInputWidget(minValidation = IsNonNegativeValidation.class)
             @OptionalWidget(defaultProvider = LimitRowsDefault.class)
-            @Widget(title = "Limit data rows", description = """
+            @Widget(title = "Limit number of rows", description = """
                     If enabled, only the specified number of data rows will be read
                     after the skipped rows.""")
-            @Layout(SharepointListReaderNodeParameters.DataSection.class)
+            @Layout(SharepointListReaderNodeParameters.DataAreaSection.class)
             Optional<Long> m_displayedLimitRows = Optional.empty();
 
             @ValueReference(LastLimitRowsRef.class)
@@ -350,8 +350,8 @@ public final class SharepointListReaderParameters
         }
 
         @Override
-        public DataParameters copy() {
-            final var result = new DataParameters();
+        public DataAreaParameters copy() {
+            final var result = new DataAreaParameters();
             result.m_skipRows.m_displayedSkipRows = m_skipRows.m_displayedSkipRows;
             result.m_skipRows.m_skipRows = m_skipRows.m_skipRows;
             result.m_limitRows.m_displayedLimitRows = m_limitRows.m_displayedLimitRows;

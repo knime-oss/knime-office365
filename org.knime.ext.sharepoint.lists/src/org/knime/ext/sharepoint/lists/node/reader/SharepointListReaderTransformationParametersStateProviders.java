@@ -62,7 +62,6 @@ import org.knime.base.node.io.filehandling.webui.reader2.TransformationParameter
 import org.knime.base.node.io.filehandling.webui.reader2.TransformationParametersStateProvidersCommon.TransformationElementSettingsRef;
 import org.knime.core.data.DataType;
 import org.knime.core.node.NodeLogger;
-import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.credentials.base.CredentialPortObjectSpec;
 import org.knime.credentials.base.NoSuchCredentialException;
 import org.knime.ext.sharepoint.GraphApiUtil;
@@ -76,6 +75,7 @@ import org.knime.ext.sharepoint.parameters.SharepointSiteParameters;
 import org.knime.filehandling.core.node.table.reader.selector.ColumnFilterMode;
 import org.knime.filehandling.core.node.table.reader.spec.TypedReaderTableSpec;
 import org.knime.node.parameters.NodeParametersInput;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.node.parameters.updates.StateProvider;
 import org.knime.node.parameters.widget.choices.StringChoice;
 import org.knime.node.parameters.widget.choices.StringChoicesProvider;
@@ -123,10 +123,11 @@ final class SharepointListReaderTransformationParametersStateProviders {
             var config = new SharepointListReaderMultiTableReadConfig();
             var readerParams = m_readerNodeParamsSupplier.get();
             readerParams.saveToConfig(config);
-            var listId = config.getReaderSpecificConfig().getListParameters().getExistingListId();
+            var listParams = config.getReaderSpecificConfig().getListParameters();
             final var credSpec = (CredentialPortObjectSpec)parametersInput.getInPortSpecs()[0];
 
-            if (listId == null || listId.isEmpty() || credSpec == null || !credSpec.isPresent()) {
+            if ((listParams.getExistingListId() == null && listParams.getExistingListInternalName() == null
+                    && listParams.getExistingListDisplayName() == null) || credSpec == null || !credSpec.isPresent()) {
                 // if no list is selected or credentials are absent, we cannot compute any specs, but this is not an
                 // error
                 return List.of();

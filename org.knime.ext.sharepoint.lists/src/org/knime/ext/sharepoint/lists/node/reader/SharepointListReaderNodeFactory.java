@@ -117,7 +117,7 @@ public class SharepointListReaderNodeFactory extends NodeFactory<SharepointListR
                 <u>Unsupported column types:</u><br/>
                 For all unsupported column types the node will return the raw JSON value as String.
                 The String can be transformed into the JSON type in the <i>Transformation</i>
-                tab if the <a href="https://kni.me/e/M6ImzgljvpBKaP13">KNIME JSON Processing extension</a>
+                section if the <a href="https://kni.me/e/M6ImzgljvpBKaP13">KNIME JSON Processing extension</a>
                 is installed.
                 <ul>
                     <li><i>Location</i></li>
@@ -157,7 +157,7 @@ public class SharepointListReaderNodeFactory extends NodeFactory<SharepointListR
                 present in each list e.g. ID. In addition SharePoint generates columns for some
                 specific column types such as <i>Location.</i> The Microsoft API does not provide
                 information about these columns or any layout information. To deselect unwanted
-                columns and reorder the retained columns go to the "Transformation" tab.
+                columns and reorder the retained columns go to the "Transformation" section.
             </p>
             """;
     private static final List<PortDescription> INPUT_PORTS = List.of(fixedPort("Credential (JWT)", """

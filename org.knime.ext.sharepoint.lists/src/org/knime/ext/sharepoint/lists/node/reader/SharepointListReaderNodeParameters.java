@@ -50,16 +50,16 @@ package org.knime.ext.sharepoint.lists.node.reader;
 
 import org.knime.base.node.io.filehandling.webui.reader2.AbstractConfigIDSaver;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.node.parameters.experimental.additionalsave.SaveAdditional;
-import org.knime.node.parameters.legacy.persistence.PersistWithin.PersistEmbedded;
 import org.knime.ext.sharepoint.parameters.TimeoutsSection;
 import org.knime.filehandling.core.node.table.reader.config.tablespec.ConfigID;
 import org.knime.node.parameters.Advanced;
 import org.knime.node.parameters.NodeParameters;
+import org.knime.node.parameters.experimental.additionalsave.SaveAdditional;
 import org.knime.node.parameters.layout.After;
 import org.knime.node.parameters.layout.Before;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.layout.Section;
+import org.knime.node.parameters.legacy.persistence.PersistWithin.PersistEmbedded;
 import org.knime.node.parameters.migration.Migration;
 import org.knime.node.parameters.updates.ParameterReference;
 import org.knime.node.parameters.updates.ValueReference;
@@ -74,9 +74,9 @@ import org.knime.node.parameters.updates.ValueReference;
 final class SharepointListReaderNodeParameters implements NodeParameters {
 
     @Advanced
-    @Section(title = "Data")
+    @Section(title = "Data Area")
     @Before(TimeoutsSection.class)
-    interface DataSection {
+    interface DataAreaSection {
     }
 
     @Section(title = "Table Transformation")

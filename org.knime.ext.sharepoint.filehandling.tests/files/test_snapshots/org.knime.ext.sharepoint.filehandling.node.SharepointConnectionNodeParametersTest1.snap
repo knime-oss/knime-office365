@@ -45,8 +45,8 @@
                   "const" : "GROUP",
                   "title" : "Group site"
                 } ],
-                "title" : "SharePoint site",
-                "description" : "Select how to specify the SharePoint site.\n<ul>\n<li><b>Root site</b>: Connect to the root site of the domain of the current user</li>\n<li><b>Web URL</b>: Specify the web URL of a SharePoint site.</li>\n<li><b>Group site</b>: Connect to the team site of a particular Office 365 group.</li>\n</ul>",
+                "title" : "Connect via",
+                "description" : "Select how to connect to the SharePoint site.\n<ul>\n<li><b>Root site</b>: Connect to the root site of the domain of the current user</li>\n<li><b>Web URL</b>: Specify the web URL of a SharePoint site.</li>\n<li><b>Group site</b>: Connect to the team site of a particular Office 365 group.</li>\n</ul>",
                 "default" : "ROOT"
               },
               "subsite" : {

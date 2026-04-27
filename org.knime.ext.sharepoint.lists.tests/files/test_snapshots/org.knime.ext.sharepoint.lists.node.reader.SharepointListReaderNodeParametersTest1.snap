@@ -22,7 +22,7 @@
             }
           }
         },
-        "data" : {
+        "dataArea" : {
           "skipRows" : {
             "displayedSkipRows" : null,
             "skipRows" : 1
@@ -339,7 +339,7 @@
           "parameters" : {
             "type" : "object",
             "properties" : {
-              "data" : {
+              "dataArea" : {
                 "type" : "object",
                 "properties" : {
                   "limitRows" : {
@@ -348,7 +348,7 @@
                       "displayedLimitRows" : {
                         "type" : [ "integer", "null" ],
                         "format" : "int64",
-                        "title" : "Limit data rows",
+                        "title" : "Limit number of rows",
                         "description" : "If enabled, only the specified number of data rows will be read\nafter the skipped rows.",
                         "default" : null
                       },
@@ -369,7 +369,7 @@
                       "displayedSkipRows" : {
                         "type" : [ "integer", "null" ],
                         "format" : "int64",
-                        "title" : "Skip rows",
+                        "title" : "Skip first data rows",
                         "description" : "If enabled, skip the specified number of data rows starting from the beginning\nof the list.",
                         "default" : null
                       },
@@ -468,8 +468,8 @@
                           "const" : "GROUP",
                           "title" : "Group site"
                         } ],
-                        "title" : "SharePoint site",
-                        "description" : "Select how to specify the SharePoint site.\n<ul>\n<li><b>Root site</b>: Connect to the root site of the domain of the current user</li>\n<li><b>Web URL</b>: Specify the web URL of a SharePoint site.</li>\n<li><b>Group site</b>: Connect to the team site of a particular Office 365 group.</li>\n</ul>",
+                        "title" : "Connect via",
+                        "description" : "Select how to connect to the SharePoint site.\n<ul>\n<li><b>Root site</b>: Connect to the root site of the domain of the current user</li>\n<li><b>Web URL</b>: Specify the web URL of a SharePoint site.</li>\n<li><b>Group site</b>: Connect to the team site of a particular Office 365 group.</li>\n</ul>",
                         "default" : "ROOT"
                       },
                       "subsite" : {
@@ -572,7 +572,7 @@
                   }
                 }
               },
-              "data" : {
+              "dataArea" : {
                 "skipRows" : {
                   "displayedSkipRows" : null,
                   "skipRows" : 1
@@ -808,14 +808,14 @@
         }
       } ]
     }, {
-      "label" : "Data",
+      "label" : "Data Area",
       "type" : "Section",
       "options" : {
         "isAdvanced" : true
       },
       "elements" : [ {
         "type" : "Control",
-        "scope" : "#/properties/model/properties/parameters/properties/data/properties/skipRows/properties/displayedSkipRows",
+        "scope" : "#/properties/model/properties/parameters/properties/dataArea/properties/skipRows/properties/displayedSkipRows",
         "options" : {
           "validation" : {
             "max" : {
@@ -838,7 +838,7 @@
         "providedOptions" : [ "default" ]
       }, {
         "type" : "Control",
-        "scope" : "#/properties/model/properties/parameters/properties/data/properties/limitRows/properties/displayedLimitRows",
+        "scope" : "#/properties/model/properties/parameters/properties/dataArea/properties/limitRows/properties/displayedLimitRows",
         "options" : {
           "validation" : {
             "max" : {
@@ -1063,7 +1063,7 @@
                   }
                 }
               },
-              "data" : {
+              "dataArea" : {
                 "type" : "object",
                 "properties" : {
                   "skipRows" : {
@@ -1142,14 +1142,14 @@
     }
   },
   "initialUpdates" : [ {
-    "scope" : "#/properties/model/properties/parameters/properties/data/properties/limitRows/properties/displayedLimitRows",
+    "scope" : "#/properties/model/properties/parameters/properties/dataArea/properties/limitRows/properties/displayedLimitRows",
     "providedOptionName" : "default",
     "values" : [ {
       "indices" : [ ],
       "value" : 50
     } ]
   }, {
-    "scope" : "#/properties/model/properties/parameters/properties/data/properties/skipRows/properties/displayedSkipRows",
+    "scope" : "#/properties/model/properties/parameters/properties/dataArea/properties/skipRows/properties/displayedSkipRows",
     "providedOptionName" : "default",
     "values" : [ {
       "indices" : [ ],
@@ -1391,24 +1391,24 @@
     "dependencies" : [ "#/properties/model/properties/parameters", "#/properties/model/properties/parameters/properties/settings/properties/site", "#/properties/model/properties/parameters/properties/settings/properties/site/properties/group", "#/properties/model/properties/parameters/properties/settings/properties/site/properties/mode", "#/properties/model/properties/parameters/properties/settings/properties/site/properties/webUrl", "#/properties/model/properties/transformationParameters/properties/columnTransformation", "#/properties/model/properties/transformationParameters/properties/columnTransformation/items/properties/columnName", "#/properties/model/properties/transformationParameters/properties/specs" ]
   }, {
     "trigger" : {
-      "scope" : "#/properties/model/properties/parameters/properties/data/properties/limitRows/properties/displayedLimitRows"
+      "scope" : "#/properties/model/properties/parameters/properties/dataArea/properties/limitRows/properties/displayedLimitRows"
     },
-    "dependencies" : [ "#/properties/model/properties/parameters/properties/data/properties/limitRows/properties/displayedLimitRows" ]
+    "dependencies" : [ "#/properties/model/properties/parameters/properties/dataArea/properties/limitRows/properties/displayedLimitRows" ]
   }, {
     "trigger" : {
-      "scope" : "#/properties/model/properties/parameters/properties/data/properties/limitRows/properties/limitRows"
+      "scope" : "#/properties/model/properties/parameters/properties/dataArea/properties/limitRows/properties/limitRows"
     },
-    "dependencies" : [ "#/properties/model/properties/parameters/properties/data/properties/limitRows/properties/limitRows" ]
+    "dependencies" : [ "#/properties/model/properties/parameters/properties/dataArea/properties/limitRows/properties/limitRows" ]
   }, {
     "trigger" : {
-      "scope" : "#/properties/model/properties/parameters/properties/data/properties/skipRows/properties/displayedSkipRows"
+      "scope" : "#/properties/model/properties/parameters/properties/dataArea/properties/skipRows/properties/displayedSkipRows"
     },
-    "dependencies" : [ "#/properties/model/properties/parameters/properties/data/properties/skipRows/properties/displayedSkipRows" ]
+    "dependencies" : [ "#/properties/model/properties/parameters/properties/dataArea/properties/skipRows/properties/displayedSkipRows" ]
   }, {
     "trigger" : {
-      "scope" : "#/properties/model/properties/parameters/properties/data/properties/skipRows/properties/skipRows"
+      "scope" : "#/properties/model/properties/parameters/properties/dataArea/properties/skipRows/properties/skipRows"
     },
-    "dependencies" : [ "#/properties/model/properties/parameters/properties/data/properties/skipRows/properties/skipRows" ]
+    "dependencies" : [ "#/properties/model/properties/parameters/properties/dataArea/properties/skipRows/properties/skipRows" ]
   }, {
     "trigger" : {
       "scope" : "#/properties/model/properties/parameters/properties/settings/properties/list/properties/list/properties/existingList"

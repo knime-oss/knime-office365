@@ -64,10 +64,6 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.context.DeepCopy;
 import org.knime.core.node.util.CheckUtils;
-import org.knime.node.parameters.updates.StateComputationAbortException;
-import org.knime.node.parameters.experimental.validation.CustomValidation;
-import org.knime.node.parameters.experimental.validation.CustomValidationProvider;
-import org.knime.node.parameters.experimental.validation.ValidationCallback;
 import org.knime.credentials.base.CredentialPortObjectSpec;
 import org.knime.credentials.base.NoSuchCredentialException;
 import org.knime.ext.sharepoint.GraphApiUtil;
@@ -77,6 +73,9 @@ import org.knime.filehandling.core.defaultnodesettings.ExceptionUtil;
 import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
+import org.knime.node.parameters.experimental.validation.CustomValidation;
+import org.knime.node.parameters.experimental.validation.CustomValidationProvider;
+import org.knime.node.parameters.experimental.validation.ValidationCallback;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.layout.Section;
 import org.knime.node.parameters.migration.ConfigMigration;
@@ -89,6 +88,7 @@ import org.knime.node.parameters.updates.Effect.EffectType;
 import org.knime.node.parameters.updates.EffectPredicate;
 import org.knime.node.parameters.updates.EffectPredicateProvider;
 import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.StateComputationAbortException;
 import org.knime.node.parameters.updates.StateProvider;
 import org.knime.node.parameters.updates.ValueProvider;
 import org.knime.node.parameters.updates.ValueReference;
@@ -134,7 +134,7 @@ public final class SharepointSiteParameters implements NodeParameters, DeepCopy<
     @TextMessage(CredentialMessage.class)
     Void m_message;
 
-    @Widget(title = "SharePoint site", description = "Select how to specify the SharePoint site.")
+    @Widget(title = "Connect via", description = "Select how to connect to the SharePoint site.")
     @ValueSwitchWidget
     @ValueReference(SiteModeRef.class)
     @Layout(SiteSection.class)
