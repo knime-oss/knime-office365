@@ -51,8 +51,6 @@ package org.knime.ext.sharepoint.lists.node.updater;
 import static org.knime.node.impl.description.PortDescription.fixedPort;
 
 import java.util.List;
-import java.util.Map;
-
 import org.knime.core.node.NodeDescription;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeFactory;
@@ -62,10 +60,7 @@ import org.knime.core.webui.node.dialog.NodeDialog;
 import org.knime.core.webui.node.dialog.NodeDialogFactory;
 import org.knime.core.webui.node.dialog.NodeDialogManager;
 import org.knime.core.webui.node.dialog.SettingsType;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultKaiNodeInterface;
 import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeDialog;
-import org.knime.core.webui.node.dialog.kai.KaiNodeInterface;
-import org.knime.core.webui.node.dialog.kai.KaiNodeInterfaceFactory;
 import org.knime.node.impl.description.DefaultNodeDescriptionUtil;
 
 /**
@@ -74,9 +69,9 @@ import org.knime.node.impl.description.DefaultNodeDescriptionUtil;
  * @author Jannik Löscher, KNIME GmbH, Konstanz, Germany
  * @author AI Migration Pipeline v1.2
  */
-@SuppressWarnings({ "restriction", "removal" })
+@SuppressWarnings("removal")
 public class SharepointListUpdaterNodeFactory extends NodeFactory<SharepointListUpdaterNodeModel>
-        implements NodeDialogFactory, KaiNodeInterfaceFactory {
+        implements NodeDialogFactory {
 
     private static final String FULL_DESCRIPTION = """
             <p>
@@ -227,12 +222,6 @@ public class SharepointListUpdaterNodeFactory extends NodeFactory<SharepointList
                 List.of("sharepoint", "microsoft", "list", "office365"), //
                 new Version(5, 8, 1));
     }
-
-    @Override
-    public KaiNodeInterface createKaiNodeInterface() {
-        return new DefaultKaiNodeInterface(Map.of(SettingsType.MODEL, SharepointListUpdaterNodeParameters.class));
-    }
-
     @Override
     public NodeView<SharepointListUpdaterNodeModel> createNodeView(final int viewIndex,
             final SharepointListUpdaterNodeModel nodeModel) {

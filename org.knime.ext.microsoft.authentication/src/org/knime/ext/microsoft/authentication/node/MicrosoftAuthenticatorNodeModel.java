@@ -80,7 +80,6 @@ import com.microsoft.aad.msal4j.UserNamePasswordParameters;
  *
  * @author Alexander Bondaletov, Redfield SE
  */
-@SuppressWarnings("restriction")
 public class MicrosoftAuthenticatorNodeModel extends AuthenticatorNodeModel<MicrosoftAuthenticatorSettings> {
     private static final String LOGIN_FIRST_ERROR = "Please use the configuration dialog to log in first.";
 

@@ -90,7 +90,6 @@ import okhttp3.Request;
  *
  * @author Jannik Löscher, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings("restriction")
 final class SharepointListStateProviders {
 
 	private SharepointListStateProviders() {

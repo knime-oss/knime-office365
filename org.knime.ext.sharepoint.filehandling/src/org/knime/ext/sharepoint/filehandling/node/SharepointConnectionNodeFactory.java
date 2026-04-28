@@ -51,8 +51,6 @@ package org.knime.ext.sharepoint.filehandling.node;
 import static org.knime.node.impl.description.PortDescription.fixedPort;
 
 import java.util.List;
-import java.util.Map;
-
 import org.knime.core.node.NodeDescription;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeFactory;
@@ -62,10 +60,7 @@ import org.knime.core.webui.node.dialog.NodeDialog;
 import org.knime.core.webui.node.dialog.NodeDialogFactory;
 import org.knime.core.webui.node.dialog.NodeDialogManager;
 import org.knime.core.webui.node.dialog.SettingsType;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultKaiNodeInterface;
 import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeDialog;
-import org.knime.core.webui.node.dialog.kai.KaiNodeInterface;
-import org.knime.core.webui.node.dialog.kai.KaiNodeInterfaceFactory;
 import org.knime.node.impl.description.DefaultNodeDescriptionUtil;
 import org.knime.node.impl.description.PortDescription;
 
@@ -75,9 +70,9 @@ import org.knime.node.impl.description.PortDescription;
  * @author Jannik Löscher, KNIME GmbH, Konstanz, Germany
  * @author AI Migration Pipeline v1.2
  */
-@SuppressWarnings({ "restriction", "removal" })
+@SuppressWarnings("removal")
 public class SharepointConnectionNodeFactory extends NodeFactory<SharepointConnectionNodeModel>
-        implements NodeDialogFactory, KaiNodeInterfaceFactory {
+        implements NodeDialogFactory {
 
     private static final String NODE_NAME = "SharePoint Connector";
     private static final String NODE_ICON = "./sharepoint-connector.png";
@@ -157,10 +152,5 @@ public class SharepointConnectionNodeFactory extends NodeFactory<SharepointConne
                 NodeType.Source, //
                 List.of("microsoft", "sharepoint", "office365", "filehandling"), //
                 new Version(4, 2, 0));
-    }
-
-    @Override
-    public KaiNodeInterface createKaiNodeInterface() {
-        return new DefaultKaiNodeInterface(Map.of(SettingsType.MODEL, SharepointConnectionNodeParameters.class));
     }
 }

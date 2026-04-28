@@ -57,7 +57,6 @@ import org.knime.credentials.base.CredentialPortObject;
  *
  * @author Alexander Bondaletov, Redfield SE
  */
-@SuppressWarnings("restriction")
 public class MicrosoftAuthenticatorNodeFactory extends WebUINodeFactory<MicrosoftAuthenticatorNodeModel> {
     private static final String FULL_DESCRIPTION = """
             This node provides authentication to access Microsoft Azure and Office 365 cloud services.

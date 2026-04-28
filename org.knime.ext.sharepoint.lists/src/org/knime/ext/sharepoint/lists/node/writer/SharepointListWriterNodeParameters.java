@@ -61,7 +61,6 @@ import org.knime.node.parameters.updates.ValueReference;
  * @author Jannik Löscher, KNIME GmbH, Konstanz, Germany
  * @author AI Migration Pipeline v1.2
  */
-@SuppressWarnings("restriction")
 @LoadDefaultsForAbsentFields
 final class SharepointListWriterNodeParameters implements NodeParameters {
 

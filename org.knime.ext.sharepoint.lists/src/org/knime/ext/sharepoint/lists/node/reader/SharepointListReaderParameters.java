@@ -87,7 +87,6 @@ import org.knime.node.parameters.widget.number.NumberInputWidgetValidation.MinVa
  *
  * @author Jannik Löscher, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings("restriction")
 public final class SharepointListReaderParameters
         implements NodeParameters, ReaderSpecificConfig<SharepointListReaderParameters> {
 

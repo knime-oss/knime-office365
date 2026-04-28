@@ -76,7 +76,7 @@ import org.knime.ext.sharepoint.lists.node.SharepointListParameters;
  *
  * @author Jannik Löscher, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings({ "deprecation", "restriction" })
+@SuppressWarnings("deprecation")
 final class SharepointListUpdaterNodeModel extends WebUINodeModel<SharepointListUpdaterNodeParameters> {
 
     protected SharepointListUpdaterNodeModel() {

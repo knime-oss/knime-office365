@@ -98,8 +98,7 @@ final class SharepointListReaderTransformationParametersStateProviders {
         }
     }
 
-    @SuppressWarnings("restriction")
-    static final class TypedReaderTableSpecsProvider
+        static final class TypedReaderTableSpecsProvider
             extends DebouncedChoicesProvider<Collection<TypedReaderTableSpecWithKey>>
             implements StateProvider<Collection<TypedReaderTableSpecWithKey>> {
 

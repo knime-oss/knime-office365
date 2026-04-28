@@ -64,7 +64,6 @@ import org.knime.node.parameters.updates.ValueReference;
  *
  * @author Jannik Löscher, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings("restriction")
 final class SharepointDeleteListNodeParameters implements NodeParameters {
 
     @ValueReference(SharepointSiteParameters.Ref.class)

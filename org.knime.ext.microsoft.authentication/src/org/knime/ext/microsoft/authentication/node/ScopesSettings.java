@@ -95,7 +95,6 @@ import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
  *
  * @author Alexander Bondaletov, Redfield SE
  */
-@SuppressWarnings("restriction")
 public class ScopesSettings implements WidgetGroup, NodeParameters {
 
     @Widget(title = "Scope type", //

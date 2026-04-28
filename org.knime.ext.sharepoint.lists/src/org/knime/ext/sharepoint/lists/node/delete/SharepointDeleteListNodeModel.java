@@ -78,7 +78,7 @@ import okhttp3.Request;
  *
  * @author Lars Schweikardt, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings({ "restriction", "deprecation" })
+@SuppressWarnings("deprecation")
 final class SharepointDeleteListNodeModel extends WebUINodeModel<SharepointDeleteListNodeParameters> {
 
     protected SharepointDeleteListNodeModel() {

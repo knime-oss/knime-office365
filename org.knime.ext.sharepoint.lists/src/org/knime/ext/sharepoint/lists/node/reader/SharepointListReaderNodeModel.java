@@ -95,7 +95,7 @@ import org.knime.filehandling.core.node.table.reader.rowkey.DefaultRowKeyGenerat
  * @author Jannik Löscher, KNIME GmbH, Konstanz, Germany
  * @author Lars Schweikardt, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings({ "deprecation", "restriction" })
+@SuppressWarnings("deprecation")
 final class SharepointListReaderNodeModel extends WebUINodeModel<SharepointListReaderNodeParameters> {
 
     ConfigID m_configId;

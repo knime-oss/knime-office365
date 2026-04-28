@@ -78,7 +78,7 @@ import org.knime.ext.sharepoint.lists.node.SharepointListParameters;
  *
  * @author Lars Schweikardt, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings({ "deprecation", "restriction" })
+@SuppressWarnings("deprecation")
 final class SharepointListWriterNodeModel extends WebUINodeModel<SharepointListWriterNodeParameters> {
 
     private static final String LIST_ID_VAR_NAME = "sharepoint_list_id";

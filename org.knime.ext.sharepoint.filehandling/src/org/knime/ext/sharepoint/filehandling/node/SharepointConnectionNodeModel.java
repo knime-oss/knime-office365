@@ -75,7 +75,7 @@ import org.knime.filehandling.core.port.FileSystemPortObjectSpec;
  * @author Jannik Löscher, KNIME GmbH, Konstanz, Germany
  * @author AI Migration Pipeline v1.2
  */
-@SuppressWarnings({ "restriction", "deprecation" })
+@SuppressWarnings("deprecation")
 final class SharepointConnectionNodeModel extends WebUINodeModel<SharepointConnectionNodeParameters> {
 
     private static final String FILE_SYSTEM_NAME = "Sharepoint Online";

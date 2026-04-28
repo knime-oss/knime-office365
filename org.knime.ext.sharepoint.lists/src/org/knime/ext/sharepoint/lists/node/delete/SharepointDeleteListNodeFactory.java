@@ -51,8 +51,6 @@ package org.knime.ext.sharepoint.lists.node.delete;
 import static org.knime.node.impl.description.PortDescription.fixedPort;
 
 import java.util.List;
-import java.util.Map;
-
 import org.knime.core.node.NodeDescription;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeFactory;
@@ -62,10 +60,7 @@ import org.knime.core.webui.node.dialog.NodeDialog;
 import org.knime.core.webui.node.dialog.NodeDialogFactory;
 import org.knime.core.webui.node.dialog.NodeDialogManager;
 import org.knime.core.webui.node.dialog.SettingsType;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultKaiNodeInterface;
 import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeDialog;
-import org.knime.core.webui.node.dialog.kai.KaiNodeInterface;
-import org.knime.core.webui.node.dialog.kai.KaiNodeInterfaceFactory;
 import org.knime.node.impl.description.DefaultNodeDescriptionUtil;
 import org.knime.node.impl.description.PortDescription;
 
@@ -75,9 +70,9 @@ import org.knime.node.impl.description.PortDescription;
  * @author Jannik Löscher, KNIME GmbH, Konstanz, Germany
  * @author AI Migration Pipeline v1.2
  */
-@SuppressWarnings({ "restriction", "removal" })
+@SuppressWarnings("removal")
 public class SharepointDeleteListNodeFactory extends NodeFactory<SharepointDeleteListNodeModel>
-        implements NodeDialogFactory, KaiNodeInterfaceFactory {
+        implements NodeDialogFactory {
 
     private static final String NODE_NAME = "Delete SharePoint List";
     private static final String NODE_ICON = "./sharepoint-list-deleter.png";
@@ -138,10 +133,4 @@ public class SharepointDeleteListNodeFactory extends NodeFactory<SharepointDelet
                 List.of("sharepoint", "microsoft", "list", "office365", "remove"), //
                 new Version(4, 6, 0));
     }
-
-    @Override
-    public KaiNodeInterface createKaiNodeInterface() {
-        return new DefaultKaiNodeInterface(Map.of(SettingsType.MODEL, SharepointDeleteListNodeParameters.class));
-    }
-
 }

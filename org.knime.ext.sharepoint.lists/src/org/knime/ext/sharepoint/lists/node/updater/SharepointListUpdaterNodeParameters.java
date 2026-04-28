@@ -80,7 +80,6 @@ import org.knime.node.parameters.widget.choices.util.CompatibleColumnsProvider;
  * @author Jannik Löscher, KNIME GmbH, Konstanz, Germany
  * @author AI Migration Pipeline v1.2
  */
-@SuppressWarnings("restriction")
 @LoadDefaultsForAbsentFields
 final class SharepointListUpdaterNodeParameters implements NodeParameters {
 
