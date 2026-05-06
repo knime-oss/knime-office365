@@ -438,7 +438,8 @@ public abstract sealed class SharepointListParameters implements NodeParameters,
         @Override
         public void validate() throws InvalidSettingsException {
             if (m_checkExistenceInDialog) {
-                CheckUtils.checkSetting(getExistingListId() != null || getExistingListDisplayName() != null,
+                CheckUtils.checkSetting(getExistingListId() != null || getExistingListInternalName() != null
+                        || getExistingListDisplayName() != null,
                         "Please select a list.");
             }
         }

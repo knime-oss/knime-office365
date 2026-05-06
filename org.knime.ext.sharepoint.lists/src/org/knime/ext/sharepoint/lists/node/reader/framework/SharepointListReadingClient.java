@@ -203,9 +203,21 @@ public final class SharepointListReadingClient {
         m_listId = m_listParams.getExistingListId();
 
         if (m_listId == null && !m_listParams.isLegacyAndWebUIDialogNeverOpened()) {
+            final var internal = m_listParams.getExistingListInternalName();
+            final var display = m_listParams.getExistingListDisplayName();
             m_listId = SharePointListUtils.getListIdByInternalOrDisplayNameWithSystemLists(m_client, m_siteId,
-                            m_listParams.getExistingListInternalName(), m_listParams.getExistingListDisplayName())
+                            internal, display)
                     .orElse(null);
+            if (m_listId == null) { // nothing found
+                if (internal != null && display != null) {
+                    throw new IllegalStateException("Could not find a list with internal name \"" + internal
+                            + "\" or display name \"" + display + "\".");
+                } else if (internal != null) {
+                    throw new IllegalStateException("Could not find a list with internal name \"" + internal + "\".");
+                } else if (display != null) {
+                    throw new IllegalStateException("Could not find a list with display name \"" + display + "\".");
+                }
+            }
         }
 
         if (m_listId == null) {
